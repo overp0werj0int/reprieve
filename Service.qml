@@ -289,7 +289,7 @@ Item {
       return
     }
     try {
-      var sections = ["left", "center", "right"]
+      var sections = ["left", "centerBegin", "center", "centerEnd", "right", "tray"]
       var layout = cfg && cfg.bar && cfg.bar.layout ? cfg.bar.layout : {}
       for (var s = 0; s < sections.length && !where; s++) {
         var arr = Array.isArray(layout[sections[s]]) ? layout[sections[s]] : []

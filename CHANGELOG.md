@@ -2,6 +2,14 @@
 
 All notable changes to Reprieve. Versions follow SemVer.
 
+## Unreleased
+
+### Fixed
+- Settings are read and saved when the widget sits in the `centerBegin`,
+  `centerEnd` or `tray` bar section. Only `left`, `center` and `right` were
+  searched, so there the animation, toast and timeout settings fell back to
+  their defaults and a toggle could not find the entry to update.
+
 ## [1.5.5] — 2026-10-25
 
 ### Fixed
