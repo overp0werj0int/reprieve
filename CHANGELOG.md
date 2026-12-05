@@ -15,6 +15,10 @@ All notable changes to Reprieve. Versions follow SemVer.
 - The same holds when the activation is refused, as when a link clicked in
   a mail client is meant for a parked browser: Hyprland then marks the
   window urgent without focusing it or showing the park workspace.
+- Settings are read and saved when the widget sits in the `centerBegin`,
+  `centerEnd` or `tray` bar section. Only `left`, `center` and `right` were
+  searched, so there the animation, toast and timeout settings fell back to
+  their defaults and a toggle could not find the entry to update.
 
 ## [1.5.5] — 2026-10-25
 

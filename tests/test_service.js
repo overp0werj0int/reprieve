@@ -58,7 +58,8 @@ function service(options = {}) {
     quarantineProcess: {running: false}, cacheDebounce: timer, refreshDebounce: timer, adoptTimer: timer,
     parkGeometryReader, flightWatchdog: timer, parkWake: timer, expectSweep: timer, persistDebounce: timer, animClear: timer,
     toastTimer: timer, mediaProcess: {running: false}, mediaTimeout: timer,
-    Quickshell: {execDetached() {}}, Qt: {callLater() {}}})
+    Quickshell: {execDetached() {}}, Qt: {callLater() {}},
+    shellConfigFile: {text: () => options.shellConfigText || "{}"}})
   const source = fs.readFileSync(process.env.REPRIEVE_SERVICE_SOURCE || require.resolve("../Service.qml"), "utf8")
   for (const m of source.matchAll(/^  function (\w+)\([^\n]*\) \{\n[\s\S]*?^  \}/gm)) {
     vm.runInContext(m[0], context)
@@ -113,6 +114,21 @@ test("enabling a timeout persists the granted grace interval", () => {
   assert.ok(root.model.undo[0].parkedAt > 1)
   assert.ok(root.pendingJournalText, "grace timestamp was not journaled")
   assert.equal(JSON.parse(root.pendingJournalText).entries[0].parkedAt, root.model.undo[0].parkedAt)
+})
+test("settings load and toggle in every supported bar section", () => {
+  for (const section of ["left", "centerBegin", "center", "centerEnd", "right", "tray"]) {
+    const entry = {id: "tech.greyforge.reprieve", flight: "off", showToast: false, parkTimeout: 120}
+    const config = {bar: {layout: {[section]: [entry]}}}
+    const {root} = service({shellConfigText: JSON.stringify(config)})
+    root.pluginId = entry.id
+    root.reloadSettings()
+    assert.equal(root.setting("flight", Model.DEFAULT_FLIGHT), "off", section + ": animation setting ignored")
+    assert.equal(root.setting("showToast", true), false, section + ": toast setting ignored")
+    root.shell = {updateEntryInline: (id, next) => {config.bar.layout[section][0] = next; return true}}
+    assert.equal(root.setSetting("parkFlight", "angel"), "ok")
+    assert.equal(config.bar.layout[section][0].parkTimeout, 120, section + ": toggling lost another setting")
+    assert.equal(config.bar.layout[section][0].flight, "off", section + ": toggling lost the animation setting")
+  }
 })
 test("setting the current value succeeds without an unnecessary write", () => {
   const {root} = service()
